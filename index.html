@@ -69,19 +69,13 @@ header h2{font-family:"Lalezar",Tahoma,sans-serif;font-weight:400;font-size:24px
 #chip button{background:none;border:0;color:var(--hi);padding:0 6px}
 #box{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.92);display:grid;place-items:center;cursor:zoom-out;padding:16px}
 #box img{max-width:100%;max-height:100%;border-radius:10px}
-#mb{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:8px;padding:9px 14px;border-radius:14px;text-align:start;font-size:14px}
-#mb:hover{border-color:var(--hi)}
-.dot{width:9px;height:9px;border-radius:50%;background:#2ee66b;box-shadow:0 0 8px #2ee66b;flex:none}
-.dot.off{background:#5b4548;box-shadow:none}
-#mb .sp{flex:1;color:var(--mute);font-size:12.5px}
-#mp{position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px}
-#mpb{width:min(100%,420px);max-height:82vh;display:flex;flex-direction:column;border-radius:22px;padding:16px 16px 12px}
-#mpb header{background:none;border:0;box-shadow:none;padding:0 2px 10px;margin:0;-webkit-backdrop-filter:none;backdrop-filter:none}
-#ml{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--dk) transparent}
-.mh{margin:10px 0 6px;font-size:12.5px;color:var(--mute)}
-.mi{display:flex;align-items:center;gap:10px;padding:6px 4px;font-size:14.5px}
-.mi.off{color:var(--mute)}
-.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:13px;color:#fff;background:linear-gradient(135deg,#9a0013,#3a0006);border:1px solid rgba(255,70,90,.3)}
+/* anti-copy deterrents */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+#adm{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img{-webkit-user-drag:none;user-drag:none}
+#cov{position:fixed;inset:0;z-index:100;background:#020001;display:grid;place-items:center;text-align:center;padding:24px;font-size:16px;color:var(--mute)}
+@media print{body{display:none!important}}
 /* admin (#admin) */
 #adm{position:fixed;inset:0;z-index:3;overflow-y:auto}
 #adm h1,#adm h2{font-family:"Lalezar",Tahoma,sans-serif;font-weight:400;margin:0}
@@ -115,7 +109,7 @@ header h2{font-family:"Lalezar",Tahoma,sans-serif;font-weight:400;font-size:24px
 <section id="login">
   <form class="panel glass" id="lf" novalidate>
     <h1>چت <span class="g">ZMT</span></h1>
-    <div class="f"><label for="u">نام کاربری</label><input id="u" autocomplete="username" autocapitalize="none" placeholder="zmt01"></div>
+    <div class="f"><label for="u">نام کاربری</label><input id="u" autocomplete="username" autocapitalize="none" placeholder="username"></div>
     <div class="f"><label for="p">رمز عبور</label><input id="p" type="password" autocomplete="current-password" placeholder="••••••••"></div>
     <button class="btn" type="submit">ورود</button>
     <p class="err" id="le" role="status" aria-live="polite"></p>
@@ -129,7 +123,6 @@ header h2{font-family:"Lalezar",Tahoma,sans-serif;font-weight:400;font-size:24px
     <button class="ghost" id="ren" type="button">تغییر نام</button>
         <button class="ghost" id="out" type="button">خروج</button>
   </header>
-  <button class="glass" id="mb" type="button"><span class="dot"></span><b id="mc"></b><span class="sp">مشاهده اعضا</span></button>
   <p id="st" hidden></p>
   <div id="list" aria-live="polite"></div>
   <div class="glass" id="chipw" style="display:none;border-radius:14px;margin-top:6px"><div id="chip"></div></div>
@@ -144,9 +137,8 @@ header h2{font-family:"Lalezar",Tahoma,sans-serif;font-weight:400;font-size:24px
   <section id="agate" hidden>
     <form class="panel glass" id="gf" novalidate>
       <h1>ادمین <span class="g">ZMT</span></h1>
-      <p class="mute" id="gm" style="margin-bottom:14px"></p>
+      <div class="f"><label for="ae">ایمیل ادمین</label><input id="ae" type="email" dir="ltr" autocomplete="username" autocapitalize="none"></div>
       <div class="f"><label for="ap">رمز ادمین</label><input id="ap" type="password" autocomplete="current-password"></div>
-      <div class="f" id="a2w" hidden><label for="ap2">تکرار رمز ادمین</label><input id="ap2" type="password" autocomplete="new-password"></div>
       <button class="btn" id="gb" type="submit">ورود</button>
       <p class="err" id="ge" role="status" aria-live="polite"></p>
     </form>
@@ -168,340 +160,294 @@ header h2{font-family:"Lalezar",Tahoma,sans-serif;font-weight:400;font-size:24px
     </form>
     <section class="card glass">
       <h2 style="margin-bottom:6px;font-size:21px">حساب‌های ساخته‌شده (<span id="cnt">۰</span>)</h2>
-      <p class="mute" style="margin-bottom:8px">رمزها رمزنگاری‌شده ذخیره می‌شوند و دوباره قابل دیدن نیستند؛ فقط می‌شود رمز جدید ساخت.</p>
+      <p class="mute" style="margin-bottom:8px">رمزها را فقط فایربیس نگه می‌دارد و قابل دیدن نیست. اگر کسی رمزش را فراموش کرد، دسترسی‌اش را حذف کن و با نام کاربری جدید حساب تازه بساز.</p>
       <div id="al"></div>
     </section>
   </main>
 </div>
-<div id="mp" hidden><div class="glass" id="mpb" role="dialog" aria-label="اعضا"><header><h2>اعضا</h2><button class="ghost" id="mx" type="button">بستن</button></header><div id="ml"></div></div></div>
 <div id="box" hidden><img alt=""></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore, collection, doc, setDoc, getDoc, deleteDoc, onSnapshot, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-const db = getFirestore(initializeApp({
+const CFG = {
   apiKey: "AIzaSyAMQ0U5jF5b9BaYy-Lwb-6GGK8nmn9vx_E",
   authDomain: "aibest-c1fbb.firebaseapp.com",
   projectId: "aibest-c1fbb",
   storageBucket: "aibest-c1fbb.firebasestorage.app",
   messagingSenderId: "309189492203",
   appId: "1:309189492203:web:9707dbb0315a3f7cfd2dae"
-}));
+};
+const app = initializeApp(CFG), db = getFirestore(app), auth = getAuth(app);
+const ADMIN = location.hash === '#admin';
+const DOM = '@zmt.chat';
+/* only display names of the old accounts, so old messages keep their names */
+const LEG = {zmt01:"شبح",zmt02:"سایه",zmt03:"گرگ",zmt04:"کابوس",zmt05:"افعی",zmt06:"خفاش",zmt07:"جغد",zmt08:"عقرب",zmt09:"ققنوس",zmt10:"رعد"};
 
-const ACC={
-zmt01:{h:"3a55f770a7495a068a050996753ac3e9a996c6a4089dacda28b1982f6b4bfb7b",n:"شبح"},
-zmt02:{h:"81f4e5de975a5b2327fe1786ef2dbc053c747b3bd3b8bc3967a731249f05ba24",n:"سایه"},
-zmt03:{h:"021de79d1c783a0b625170b8d855f93befb68f13643c8399fc586e139d8b2d3f",n:"گرگ"},
-zmt04:{h:"8ba1431bfd85b5db3e3c50f523fd15a0d5790f0f5ee8d0478eecc4dbc7e4e1eb",n:"کابوس"},
-zmt05:{h:"f0f7e8da52520f9aab2d547e066bdd5c45fc9079128312a3b3da3f1ea0117e3f",n:"افعی"},
-zmt06:{h:"f8e477853aebf70fe0154fb8b82a42ac3da7466aea8117c7b8a4d786826850c4",n:"خفاش"},
-zmt07:{h:"1cc6c6d24ea17e054bfe349c2ba3b8c5985b23632f2572610b332823e62d46ba",n:"جغد"},
-zmt08:{h:"5ced8036af2c56cee34c6b9b688ff1ba32588f20c7246307a4defa4e1ea125be",n:"عقرب"},
-zmt09:{h:"c7af9271aeca9040656b8e54ccad59d79ecf124cbe780b9802be7896baee47ce",n:"ققنوس"},
-zmt10:{h:"b27daede17ab9f11ebd18765b16a9c6b1d5d132b77d8ea1781d4fde0f839c3ec",n:"رعد"}};
-
-const $=s=>document.querySelector(s);
-let me=null,profiles={},els={},cms={},pend=null,busy=false;
-const imgCache={};
-const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
-const sha=async t=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))).map(x=>x.toString(16).padStart(2,'0')).join('');
-const nameOf=u=>(profiles[u]&&profiles[u].name)||(ACC[u]&&ACC[u].n)||u;
-const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const $ = s => document.querySelector(s);
+let me = null, profiles = {}, els = {}, cms = {}, pend = null, busy = false;
+const imgCache = {};
+const nameOf = u => (profiles[u] && profiles[u].name) || LEG[u] || u;
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function status(t){const s=$('#st');s.hidden=!t;s.textContent=t||''}
 function when(ts){try{return new Date(ts).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}catch(e){return''}}
 function fail(t){const e=$('#le'),p=$('.panel');e.textContent=t;p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}
-const er=e=>status(e&&e.code==='permission-denied'?'قوانین (Rules) فایربیس اجازه نمی‌دهد. قوانین را طبق راهنما در Firestore بگذار.':'خطا در ارتباط با فایربیس.');
+const er = e => status(e && e.code === 'permission-denied' ? 'قوانین (Rules) فایربیس اجازه نمی‌دهد یا حساب دسترسی ندارد.' : 'خطا در ارتباط با فایربیس.');
+const authMsg = e => {
+  const c = e && e.code || '';
+  if (c === 'auth/network-request-failed') return 'خطا در ارتباط با اینترنت.';
+  if (c === 'auth/too-many-requests') return 'تلاش زیاد. چند دقیقه بعد دوباره امتحان کن.';
+  return 'نام کاربری یا رمز عبور اشتباه است.';
+};
 
-$('#lf').addEventListener('submit',async e=>{
+/* ---------------- chat login ---------------- */
+$('#lf').addEventListener('submit', async e => {
   e.preventDefault();
-  const u=$('#u').value.trim().toLowerCase(),p=$('#p').value;
-  if(!u||!p)return fail('نام کاربری و رمز عبور را وارد کنید.');
-  let ok=false;
-  try{
-    if(ACC[u])ok=ACC[u].h===await sha(p);
-    else if(/^[a-z0-9_]{3,20}$/.test(u)){
-      const s=await getDoc(doc(db,'accounts',u)),a=s.exists()&&s.data();
-      ok=!!a&&typeof a.s==='string'&&a.h===await sha(a.s+p);
-    }
-  }catch(err){return fail('خطا در ارتباط با فایربیس.')}
-  if(!ok)return fail('نام کاربری یا رمز عبور اشتباه است.');
-  ls('zmt_user',u);enter(u);
+  const u = $('#u').value.trim().toLowerCase(), p = $('#p').value;
+  if (!u || !p) return fail('نام کاربری و رمز عبور را وارد کنید.');
+  if (!/^[a-z0-9_]{3,20}$/.test(u)) return fail('نام کاربری یا رمز عبور اشتباه است.');
+  try { await signInWithEmailAndPassword(auth, u + DOM, p); }
+  catch (x) { fail(authMsg(x)); }
 });
-let started=false;
-function enter(u){
-  me=u;$('#login').hidden=true;$('#app').hidden=false;$('#me').textContent=nameOf(u);
-  if(!started){started=true;connect();startMem()
-    if(!ACC[u])onSnapshot(doc(db,'accounts',u),s=>{if(!s.exists()){ls('zmt_user',null);location.reload()}},()=>{})}
-  setTimeout(()=>$('#txt').focus(),50);
+async function onUser(u) {
+  if (!u) { $('#login').hidden = false; $('#app').hidden = true; return; }
+  try {
+    const s = await getDoc(doc(db, 'members', u.uid));
+    if (!s.exists()) { await signOut(auth); fail('این حساب دسترسی ندارد.'); return; }
+    enter(s.data().username, u.uid);
+  } catch (x) {
+    await signOut(auth).catch(() => {});
+    fail(x && x.code === 'permission-denied' ? 'قوانین (Rules) فایربیس اجازه نمی‌دهد.' : 'خطا در ارتباط با فایربیس.');
+  }
 }
-$('#out').addEventListener('click',()=>{ls('zmt_user',null);location.reload()});
+let started = false;
+function enter(u, au) {
+  me = u; $('#login').hidden = true; $('#app').hidden = false; $('#me').textContent = nameOf(u);
+  if (!started) {
+    started = true; connect();
+    onSnapshot(doc(db, 'members', au), s => { if (!s.exists()) signOut(auth).then(() => location.reload()); }, () => {});
+  }
+  setTimeout(() => $('#txt').focus(), 50);
+}
+$('#out').addEventListener('click', () => { signOut(auth).then(() => location.reload()); });
 
-$('#ren').addEventListener('click',()=>{
-  if($('#rn'))return;
-  const h=$('header'),old=$('#ren'),f=document.createElement('form');f.id='rn';
-  const i=document.createElement('input');i.maxLength=20;i.value=nameOf(me);i.setAttribute('aria-label','نام جدید');
-  const ok=document.createElement('button');ok.className='ghost';ok.textContent='ذخیره';
-  f.append(i,ok);h.insertBefore(f,old);old.hidden=true;$('#me').hidden=true;i.focus();i.select();
-  f.addEventListener('submit',e=>{
-    e.preventDefault();const n=i.value.trim();
-    if(n)setDoc(doc(db,'profiles',me),{name:n}).catch(er);
-    f.remove();old.hidden=false;$('#me').hidden=false;
+$('#ren').addEventListener('click', () => {
+  if ($('#rn')) return;
+  const h = $('header'), old = $('#ren'), f = document.createElement('form'); f.id = 'rn';
+  const i = document.createElement('input'); i.maxLength = 20; i.value = nameOf(me); i.setAttribute('aria-label', 'نام جدید');
+  const ok = document.createElement('button'); ok.className = 'ghost'; ok.textContent = 'ذخیره';
+  f.append(i, ok); h.insertBefore(f, old); old.hidden = true; $('#me').hidden = true; i.focus(); i.select();
+  f.addEventListener('submit', e => {
+    e.preventDefault(); const n = i.value.trim();
+    if (n) setDoc(doc(db, 'profiles', me), { name: n }).catch(er);
+    f.remove(); old.hidden = false; $('#me').hidden = false;
   });
 });
-function refreshNames(){
-  document.querySelectorAll('[data-uid]').forEach(n=>{n.textContent=nameOf(n.dataset.uid)});
-  if(me)$('#me').textContent=nameOf(me);
+function refreshNames() {
+  document.querySelectorAll('[data-uid]').forEach(n => { n.textContent = nameOf(n.dataset.uid); });
+  if (me) $('#me').textContent = nameOf(me);
 }
 
-function connect(){
-  onSnapshot(collection(db,'profiles'),s=>{s.docs.forEach(d=>{profiles[d.id]=d.data()});refreshNames()},er);
-  onSnapshot(query(collection(db,'comments'),orderBy('ts','desc'),limit(1000)),s=>{
-    cms={};s.docs.slice().reverse().forEach(d=>{const c=d.data();(cms[c.mid]=cms[c.mid]||[]).push(c)});
+function connect() {
+  onSnapshot(collection(db, 'profiles'), s => { s.docs.forEach(d => { profiles[d.id] = d.data(); }); refreshNames(); }, er);
+  onSnapshot(query(collection(db, 'comments'), orderBy('ts', 'desc'), limit(1000)), s => {
+    cms = {}; s.docs.slice().reverse().forEach(d => { const c = d.data(); (cms[c.mid] = cms[c.mid] || []).push(c); });
     Object.keys(els).forEach(drawC);
-  },er);
-  onSnapshot(query(collection(db,'messages'),orderBy('ts','desc'),limit(300)),s=>{
+  }, er);
+  onSnapshot(query(collection(db, 'messages'), orderBy('ts', 'desc'), limit(300)), s => {
     status('');
-    const list=$('#list'),near=list.scrollHeight-list.scrollTop-list.clientHeight<140,seen={};let prev=null;
-    s.docs.slice().reverse().forEach(d=>{
-      seen[d.id]=1;
-      if(!els[d.id]){const el=mk(d.id,d.data());els[d.id]=el;list.insertBefore(el,prev?prev.nextSibling:list.firstChild);drawC(d.id)}
-      prev=els[d.id];
+    const list = $('#list'), near = list.scrollHeight - list.scrollTop - list.clientHeight < 140, seen = {}; let prev = null;
+    s.docs.slice().reverse().forEach(d => {
+      seen[d.id] = 1;
+      if (!els[d.id]) { const el = mk(d.id, d.data()); els[d.id] = el; list.insertBefore(el, prev ? prev.nextSibling : list.firstChild); drawC(d.id); }
+      prev = els[d.id];
     });
-    Object.keys(els).forEach(id=>{if(!seen[id]){els[id].remove();delete els[id]}});
-    if(near)list.scrollTop=list.scrollHeight;
-  },er);
+    Object.keys(els).forEach(id => { if (!seen[id]) { els[id].remove(); delete els[id]; } });
+    if (near) list.scrollTop = list.scrollHeight;
+  }, er);
 }
-function loadImg(id,im){
-  if(imgCache[id]){im.src=imgCache[id];return}
-  getDoc(doc(db,'images',id)).then(s=>{
-    const d=s.exists()&&s.data().data;
-    if(typeof d==='string'&&d.startsWith('data:image/jpeg;base64,')){imgCache[id]=d;im.src=d}else im.alt='عکس پیدا نشد';
-  }).catch(()=>{im.alt='عکس لود نشد'});
+function loadImg(id, im) {
+  if (imgCache[id]) { im.src = imgCache[id]; return; }
+  getDoc(doc(db, 'images', id)).then(s => {
+    const d = s.exists() && s.data().data;
+    if (typeof d === 'string' && d.startsWith('data:image/jpeg;base64,')) { imgCache[id] = d; im.src = d; } else im.alt = 'عکس پیدا نشد';
+  }).catch(() => { im.alt = 'عکس لود نشد'; });
 }
-function mk(id,d){
-  const el=document.createElement('article');el.className='msg glass'+(d.uid===me?' mine':'');
-  el.innerHTML='<div class="top"><b class="who"></b><time></time></div><p class="tx"></p><div class="im"></div><button class="cm" type="button"></button><div class="cbox" hidden><div class="clist"></div><form class="cf"><input maxlength="300" placeholder="نظر بده..." aria-label="نظر"><button>ارسال</button></form></div>';
-  const w=el.querySelector('.who');w.dataset.uid=d.uid;w.textContent=nameOf(d.uid);
-  el.querySelector('time').textContent=when(d.ts);
-  el.querySelector('.tx').textContent=d.text||'';
-  if(d.img&&/^[\w-]+$/.test(d.img)){
-    const im=new Image();im.alt='در حال بارگذاری عکس...';
-    im.addEventListener('click',()=>{if(im.src){$('#box img').src=im.src;$('#box').hidden=false}});
-    el.querySelector('.im').appendChild(im);loadImg(d.img,im);
+function mk(id, d) {
+  const el = document.createElement('article'); el.className = 'msg glass' + (d.uid === me ? ' mine' : '');
+  el.innerHTML = '<div class="top"><b class="who"></b><time></time></div><p class="tx"></p><div class="im"></div><button class="cm" type="button"></button><div class="cbox" hidden><div class="clist"></div><form class="cf"><input maxlength="300" placeholder="نظر بده..." aria-label="نظر"><button>ارسال</button></form></div>';
+  const w = el.querySelector('.who'); w.dataset.uid = d.uid; w.textContent = nameOf(d.uid);
+  el.querySelector('time').textContent = when(d.ts);
+  el.querySelector('.tx').textContent = d.text || '';
+  if (d.img && /^[\w-]+$/.test(d.img)) {
+    const im = new Image(); im.alt = 'در حال بارگذاری عکس...';
+    im.addEventListener('click', () => { if (im.src) { $('#box img').src = im.src; $('#box').hidden = false; } });
+    el.querySelector('.im').appendChild(im); loadImg(d.img, im);
   }
-  const cb=el.querySelector('.cbox');
-  el.querySelector('.cm').addEventListener('click',()=>{cb.hidden=!cb.hidden;if(!cb.hidden)cb.querySelector('input').focus()});
-  el.querySelector('.cf').addEventListener('submit',e=>{
-    e.preventDefault();const i=e.target.querySelector('input'),v=i.value.trim();
-    if(!v)return;i.value='';
-    setDoc(doc(db,'comments',uid('c')),{mid:id,uid:me,text:v,ts:Date.now()}).catch(er);
+  const cb = el.querySelector('.cbox');
+  el.querySelector('.cm').addEventListener('click', () => { cb.hidden = !cb.hidden; if (!cb.hidden) cb.querySelector('input').focus(); });
+  el.querySelector('.cf').addEventListener('submit', e => {
+    e.preventDefault(); const i = e.target.querySelector('input'), v = i.value.trim();
+    if (!v) return; i.value = '';
+    setDoc(doc(db, 'comments', uid('c')), { mid: id, uid: me, text: v, ts: Date.now() }).catch(er);
   });
   return el;
 }
-function drawC(id){
-  const el=els[id];if(!el)return;const l=cms[id]||[],box=el.querySelector('.clist');
-  el.querySelector('.cm').textContent='نظرها ('+l.length+')';
-  box.textContent='';
-  l.forEach(c=>{
-    const p=document.createElement('div'),b=document.createElement('b');p.className='cmt';
-    b.dataset.uid=c.uid;b.textContent=nameOf(c.uid);p.append(b,document.createTextNode(c.text));box.appendChild(p);
+function drawC(id) {
+  const el = els[id]; if (!el) return; const l = cms[id] || [], box = el.querySelector('.clist');
+  el.querySelector('.cm').textContent = 'نظرها (' + l.length + ')';
+  box.textContent = '';
+  l.forEach(c => {
+    const p = document.createElement('div'), b = document.createElement('b'); p.className = 'cmt';
+    b.dataset.uid = c.uid; b.textContent = nameOf(c.uid); p.append(b, document.createTextNode(c.text)); box.appendChild(p);
   });
 }
 
 /* image: shrink to fit well under Firestore's 1 MiB document limit */
-function shrink(f){return new Promise((res,rej)=>{
-  const im=new Image(),u=URL.createObjectURL(f);
-  im.onload=()=>{
-    let max=1000,q=.72,out='';
-    for(let i=0;i<6;i++){
-      const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');
-      c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-      const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
-      out=c.toDataURL('image/jpeg',q);
-      if(out.length<700000)break;
-      max=Math.round(max*.8);q=Math.max(.45,q-.07);
-    }
-    URL.revokeObjectURL(u);out.length<900000?res(out):rej(new Error('big'));
-  };
-  im.onerror=()=>rej(new Error('bad'));im.src=u;
-})}
-function chip(){
-  const w=$('#chipw'),c=$('#chip');c.textContent='';
-  if(!pend){w.style.display='none';return}
-  c.append(document.createTextNode('عکس انتخاب شد: '+pend.name));
-  const x=document.createElement('button');x.type='button';x.textContent='حذف';
-  x.addEventListener('click',()=>{pend=null;$('#file').value='';chip()});c.appendChild(x);w.style.display='block';
+function shrink(f) {
+  return new Promise((res, rej) => {
+    const im = new Image(), u = URL.createObjectURL(f);
+    im.onload = () => {
+      let max = 1000, q = .72, out = '';
+      for (let i = 0; i < 6; i++) {
+        const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+        out = c.toDataURL('image/jpeg', q);
+        if (out.length < 700000) break;
+        max = Math.round(max * .8); q = Math.max(.45, q - .07);
+      }
+      URL.revokeObjectURL(u); out.length < 900000 ? res(out) : rej(new Error('big'));
+    };
+    im.onerror = () => rej(new Error('bad')); im.src = u;
+  });
 }
-$('#pick').hidden=false;
-$('#file').addEventListener('change',e=>{pend=e.target.files[0]||null;chip()});
-$('#comp').addEventListener('submit',async e=>{
+function chip() {
+  const w = $('#chipw'), c = $('#chip'); c.textContent = '';
+  if (!pend) { w.style.display = 'none'; return; }
+  c.append(document.createTextNode('عکس انتخاب شد: ' + pend.name));
+  const x = document.createElement('button'); x.type = 'button'; x.textContent = 'حذف';
+  x.addEventListener('click', () => { pend = null; $('#file').value = ''; chip(); }); c.appendChild(x); w.style.display = 'block';
+}
+$('#pick').hidden = false;
+$('#file').addEventListener('change', e => { pend = e.target.files[0] || null; chip(); });
+$('#comp').addEventListener('submit', async e => {
   e.preventDefault();
-  const t=$('#txt').value.trim();
-  if(busy||(!t&&!pend))return;
-  busy=true;$('#go').disabled=true;
-  try{
-    let img='';
-    if(pend){img=uid('i');await setDoc(doc(db,'images',img),{data:await shrink(pend)})}
-    await setDoc(doc(db,'messages',uid('m')),{uid:me,text:t,img:img,ts:Date.now()});
-    $('#txt').value='';pend=null;$('#file').value='';chip();status('');
-  }catch(err){er(err.code?err:{});if(!err.code)status('ارسال نشد. شاید عکس خیلی بزرگ است.')}
-  busy=false;$('#go').disabled=false;$('#txt').focus();
+  const t = $('#txt').value.trim();
+  if (busy || (!t && !pend)) return;
+  busy = true; $('#go').disabled = true;
+  try {
+    let img = '';
+    if (pend) { img = uid('i'); await setDoc(doc(db, 'images', img), { data: await shrink(pend) }); }
+    await setDoc(doc(db, 'messages', uid('m')), { uid: me, text: t, img: img, ts: Date.now() });
+    $('#txt').value = ''; pend = null; $('#file').value = ''; chip(); status('');
+  } catch (err) { er(err.code ? err : {}); if (!err.code) status('ارسال نشد. شاید عکس خیلی بزرگ است.'); }
+  busy = false; $('#go').disabled = false; $('#txt').focus();
 });
-$('#box').addEventListener('click',()=>{$('#box').hidden=true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#box').hidden=true});
+$('#box').addEventListener('click', () => { $('#box').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#box').hidden = true; });
 
-/* members: 234 total, 9-12 online, shuffled every 3 minutes (same for everyone) */
-const TOTAL=234,SLOT=180000;
-const BASE=["آرین","بهراد","پارسا","تندر","جاوید","چکاد","حامد","خیام","داریوش","رها","ژیار","ساسان","شهاب","طوفان","عماد","فرهاد","کیان","لیث","مهراد","نیما","هومن","یلدا","آوا","بردیا","پویا","تینا","سینا","شایان","کاوه","مانی","نوید","ویدا","اشکان","بابک","رادین","سهند","کسری","آریا","هیراد","میلاد"];
-const TAG=["سیاه","خاکستر","شب","آتش","تیغ","مه"];
-const hs=(a,b)=>{let h=(Math.imul(a,374761393)+Math.imul(b,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)};
-const ACCK=Object.keys(ACC);
-const memName=i=>i<ACCK.length?nameOf(ACCK[i]):BASE[(i-ACCK.length)%BASE.length]+' '+TAG[Math.floor((i-ACCK.length)/BASE.length)%TAG.length];
-const fa=n=>n.toLocaleString('fa-IR');
-function onlineSet(slot){
-  const n=9+hs(slot,7)%4,set=[],has=new Set();
-  const mi=ACCK.indexOf(me);
-  if(mi>=0){set.push(mi);has.add(mi)}
-  for(let j=1;set.length<n;j++){
-    const len=1+hs(j,99)%4,off=hs(j,55)%len,blk=Math.floor((slot+off)/len);
-    let k=hs(j,blk+1000)%TOTAL;while(has.has(k))k=(k+1)%TOTAL;
-    has.add(k);set.push(k);
-  }
-  return set;
-}
-let lastSlot=-1;
-function drawM(force){
-  const slot=Math.floor(Date.now()/SLOT);
-  if(!force&&slot===lastSlot)return;lastSlot=slot;
-  const on=onlineSet(slot),has=new Set(on);
-  $('#mc').textContent=fa(TOTAL)+' عضو · '+fa(on.length)+' آنلاین';
-  const l=$('#ml');l.textContent='';
-  const row=(i,off)=>{
-    const d=document.createElement('div'),a=document.createElement('span'),dt=document.createElement('span'),t=document.createElement('span');
-    d.className='mi'+(off?' off':'');a.className='av';dt.className='dot'+(off?' off':'');
-    const nm=memName(i);a.textContent=nm.charAt(0);t.textContent=nm;t.style.flex='1';
-    d.append(a,t,dt);l.appendChild(d);
-  };
-  const h1=document.createElement('div');h1.className='mh';h1.textContent='آنلاین — '+fa(on.length);l.appendChild(h1);
-  on.forEach(i=>row(i,false));
-  const rest=[];for(let i=0;i<TOTAL;i++)if(!has.has(i))rest.push(i);
-  rest.sort((a,b)=>hs(a,3)-hs(b,3));
-  const h2=document.createElement('div');h2.className='mh';h2.textContent='آفلاین — '+fa(rest.length);l.appendChild(h2);
-  rest.forEach(i=>row(i,true));
-}
-let memTimer=null;
-function startMem(){drawM(true);if(!memTimer)memTimer=setInterval(()=>drawM(false),5000)}
-$('#mb').addEventListener('click',()=>{drawM(true);$('#mp').hidden=false});
-$('#mx').addEventListener('click',()=>{$('#mp').hidden=true});
-$('#mp').addEventListener('click',e=>{if(e.target.id==='mp')$('#mp').hidden=true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#mp').hidden=true});
+/* deterrents: no copy / select / context menu / drag / print shortcuts; cover the page when the window loses focus */
+(function () {
+  if (ADMIN) return;
+  const inInput = t => t && t.closest && t.closest('input,textarea');
+  const stop = e => { if (!inInput(e.target)) e.preventDefault(); };
+  ['contextmenu', 'copy', 'cut', 'dragstart', 'selectstart'].forEach(ev => document.addEventListener(ev, stop));
+  document.addEventListener('keydown', e => {
+    const k = (e.key || '').toLowerCase(), c = e.ctrlKey || e.metaKey;
+    if (k === 'f12' || k === 'printscreen' || (c && ['s', 'p', 'u'].includes(k)) || (c && e.shiftKey && ['i', 'j', 'c', 's'].includes(k))) e.preventDefault();
+  }, true);
+  document.addEventListener('keyup', e => { if (e.key === 'PrintScreen') { try { navigator.clipboard.writeText(''); } catch (_) {} } });
+  const cov = document.createElement('div'); cov.id = 'cov'; cov.hidden = true; cov.textContent = 'صفحه مخفی شد. برای ادامه لمسش کن.'; document.body.appendChild(cov);
+  const hide = () => { if (me) cov.hidden = false; }, show = () => { cov.hidden = true; };
+  window.addEventListener('blur', hide); window.addEventListener('focus', show);
+  document.addEventListener('visibilitychange', () => document.hidden ? hide() : show());
+  cov.addEventListener('click', show);
+})();
 
-/* ---- admin panel: open with  index.html#admin  (admin password lives in Firestore config/admin) ---- */
-const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){return null}};
-const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,'0')).join('');
-const genPw=()=>{const c='abcdefghjkmnpqrstuvwxyzACDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>c[x%c.length]).join('')};
-const perm=e=>e&&e.code==='permission-denied'?'قوانین (Rules) فایربیس اجازه نمی‌دهد. مجموعه‌های accounts و config را به قوانین اضافه کن.':'خطا در ارتباط با فایربیس.';
-const RESERVED=/^zmt(0[1-9]|10)$/;
-let adminDoc=null,aUnsub=null;
-async function aBoot(){
-  $('#login').hidden=true;$('#adm').hidden=false;
-  try{const s=await getDoc(doc(db,'config','admin'));adminDoc=s.exists()?s.data():null}
-  catch(e){aGate(false);$('#ge').textContent=perm(e);return}
-  if(adminDoc&&ss('zmt_adm')===adminDoc.h)return aOpen();
-  aGate(!adminDoc);
+/* ---------------- admin panel: open with  index.html#admin ---------------- */
+let aUnsub = null, sec = null;
+function aGate(msg) {
+  if (aUnsub) { aUnsub(); aUnsub = null; }
+  $('#agate').hidden = false; $('#aapp').hidden = true; $('#ge').textContent = msg || '';
 }
-function aGate(setup){
-  $('#agate').hidden=false;$('#aapp').hidden=true;$('#a2w').hidden=!setup;
-  $('#gm').textContent=setup?'هنوز رمز ادمین ساخته نشده. همین الان یک رمز قوی (حداقل ۸ کاراکتر) بساز؛ بعد از ساخته شدن هر کسی که این صفحه را باز کند باید همین رمز را بزند.':'برای ورود رمز ادمین را بزن.';
-  $('#gb').textContent=setup?'ساخت رمز ادمین':'ورود';
+function aOpen() {
+  $('#agate').hidden = true; $('#aapp').hidden = false;
+  if (aUnsub) aUnsub();
+  aUnsub = onSnapshot(collection(db, 'members'), s => {
+    aDraw(s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.ts || 0) - (a.ts || 0)));
+  }, e => {
+    if (e && e.code === 'permission-denied') { signOut(auth).catch(() => {}); aGate('این حساب ادمین نیست (یا قوانین هنوز تنظیم نشده).'); }
+    else $('#ce').textContent = 'خطا در ارتباط با فایربیس.';
+  });
 }
-$('#gf').addEventListener('submit',async e=>{
-  e.preventDefault();const err=$('#ge');err.textContent='';
-  const p=$('#ap').value;
-  if(!p)return err.textContent='رمز را وارد کن.';
-  try{
-    if(!adminDoc){
-      if(p.length<8)return err.textContent='رمز ادمین حداقل ۸ کاراکتر باشد.';
-      if(p!==$('#ap2').value)return err.textContent='دو رمز یکسان نیستند.';
-      const cur=await getDoc(doc(db,'config','admin'));
-      if(cur.exists()){adminDoc=cur.data();aGate(false);return err.textContent='رمز ادمین قبلاً ساخته شده است.'}
-      const s=rnd(16),h=await sha(s+p);
-      await setDoc(doc(db,'config','admin'),{s,h});
-      adminDoc={s,h};ss('zmt_adm',h);aOpen();
-    }else{
-      const h=await sha(adminDoc.s+p);
-      if(h!==adminDoc.h)return err.textContent='رمز ادمین اشتباه است.';
-      ss('zmt_adm',h);aOpen();
-    }
-  }catch(x){err.textContent=perm(x)}
-  $('#ap').value='';$('#ap2').value='';
+$('#gf').addEventListener('submit', async e => {
+  e.preventDefault(); const err = $('#ge'); err.textContent = '';
+  const m = $('#ae').value.trim(), p = $('#ap').value;
+  if (!m || !p) return err.textContent = 'ایمیل و رمز ادمین را وارد کن.';
+  try { await signInWithEmailAndPassword(auth, m, p); }
+  catch (x) { err.textContent = authMsg(x).replace('نام کاربری', 'ایمیل'); }
+  $('#ap').value = '';
 });
-$('#lo').addEventListener('click',()=>{ss('zmt_adm',null);if(aUnsub)aUnsub();location.hash='';location.reload()});
-$('#tochat').addEventListener('click',e=>{e.preventDefault();location.hash='';location.reload()});
-window.addEventListener('hashchange',()=>location.reload());
-function aOpen(){
-  $('#agate').hidden=true;$('#aapp').hidden=false;
-  aUnsub=onSnapshot(collection(db,'accounts'),s=>{
-    aDraw(s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0)));
-  },e=>{$('#ce').textContent=perm(e)});
-}
-function aSay(rows){
-  const box=$('#res');box.hidden=false;box.textContent='';
-  rows.forEach(([k,v])=>{
-    const d=document.createElement('div');d.append(document.createTextNode(k+(v!==undefined?': ':'')));
-    if(v!==undefined){const s=document.createElement('span');s.className='v';s.textContent=v;d.appendChild(s)}
+$('#lo').addEventListener('click', () => { signOut(auth).then(() => { location.hash = ''; location.reload(); }); });
+$('#tochat').addEventListener('click', e => { e.preventDefault(); location.hash = ''; location.reload(); });
+window.addEventListener('hashchange', () => location.reload());
+function aSay(rows) {
+  const box = $('#res'); box.hidden = false; box.textContent = '';
+  rows.forEach(([k, v]) => {
+    const d = document.createElement('div'); d.append(document.createTextNode(k + (v !== undefined ? ': ' : '')));
+    if (v !== undefined) { const s = document.createElement('span'); s.className = 'v'; s.textContent = v; d.appendChild(s); }
     box.appendChild(d);
   });
 }
-function aDraw(l){
-  $('#cnt').textContent=l.length.toLocaleString('fa-IR');
-  const box=$('#al');box.textContent='';
-  if(!l.length){const p=document.createElement('p');p.className='mute';p.style.padding='10px 0';p.textContent='هنوز حسابی ساخته نشده.';box.appendChild(p);return}
-  l.forEach(a=>{
-    const r=document.createElement('div'),nm=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');
-    r.className='acc';nm.className='nm';b.textContent=a.n||a.id;sm.textContent=a.id;nm.append(b,sm);
-    const rs=document.createElement('button');rs.type='button';rs.className='ghost';rs.textContent='رمز جدید';
-    const del=document.createElement('button');del.type='button';del.className='ghost del';del.textContent='حذف';
-    rs.addEventListener('click',async()=>{
-      if(!confirm('برای «'+(a.n||a.id)+'» رمز جدید ساخته شود؟ رمز قبلی از کار می‌افتد.'))return;
-      const p=genPw(),s=rnd(16);
-      try{await setDoc(doc(db,'accounts',a.id),{s,h:await sha(s+p)},{merge:true});aSay([['رمز جدید ساخته شد'],['نام کاربری',a.id],['رمز عبور',p]]);$('#res').scrollIntoView({behavior:'smooth',block:'center'})}
-      catch(e){$('#ce').textContent=perm(e)}
+function aDraw(l) {
+  $('#cnt').textContent = l.length.toLocaleString('fa-IR');
+  const box = $('#al'); box.textContent = '';
+  if (!l.length) { const p = document.createElement('p'); p.className = 'mute'; p.style.padding = '10px 0'; p.textContent = 'هنوز حسابی ساخته نشده.'; box.appendChild(p); return; }
+  l.forEach(a => {
+    const r = document.createElement('div'), nm = document.createElement('div'), b = document.createElement('b'), sm = document.createElement('small');
+    r.className = 'acc'; nm.className = 'nm'; b.textContent = a.name || a.username; sm.textContent = a.username; nm.append(b, sm);
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'ghost del'; del.textContent = 'حذف دسترسی';
+    del.addEventListener('click', async () => {
+      if (!confirm('دسترسی «' + (a.name || a.username) + '» به چت قطع شود؟ اگر آنلاین باشد همان لحظه بیرون می‌افتد.')) return;
+      try { await deleteDoc(doc(db, 'members', a.id)); } catch (e) { $('#ce').textContent = 'خطا در حذف.'; }
     });
-    del.addEventListener('click',async()=>{
-      if(!confirm('حساب «'+(a.n||a.id)+'» حذف شود؟ اگر آنلاین باشد همان لحظه از چت بیرون می‌افتد.'))return;
-      try{await deleteDoc(doc(db,'accounts',a.id))}catch(e){$('#ce').textContent=perm(e)}
-    });
-    r.append(nm,rs,del);box.appendChild(r);
+    r.append(nm, del); box.appendChild(r);
   });
 }
-$('#gen').addEventListener('click',()=>{$('#pw').value=genPw()});
-$('#cf2').addEventListener('submit',async e=>{
-  e.preventDefault();const err=$('#ce'),btn=$('#cb');err.textContent='';
-  const n=$('#dn').value.trim(),u=$('#un').value.trim().toLowerCase(),p=$('#pw').value;
-  if(!n)return err.textContent='نام نمایشی را وارد کن.';
-  if(!/^[a-z0-9_]{3,20}$/.test(u))return err.textContent='نام کاربری فقط حروف انگلیسی، عدد و _ و بین ۳ تا ۲۰ کاراکتر باشد.';
-  if(RESERVED.test(u))return err.textContent='این نام کاربری برای حساب‌های اصلی رزرو است.';
-  if(p.length<6)return err.textContent='رمز عبور حداقل ۶ کاراکتر باشد.';
-  btn.disabled=true;
-  try{
-    if((await getDoc(doc(db,'accounts',u))).exists())return err.textContent='این نام کاربری قبلاً ساخته شده.';
-    const s=rnd(16);
-    await setDoc(doc(db,'accounts',u),{n,s,h:await sha(s+p),ts:Date.now()});
-    await setDoc(doc(db,'profiles',u),{name:n});
-    aSay([['حساب ساخته شد'],['نام کاربری',u],['رمز عبور',p]]);
-    $('#dn').value='';$('#un').value='';$('#pw').value='';
-  }catch(x){err.textContent=perm(x)}
-  finally{btn.disabled=false}
+const genPw = () => { const c = 'abcdefghjkmnpqrstuvwxyzACDEFGHJKLMNPQRSTUVWXYZ23456789'; return Array.from(crypto.getRandomValues(new Uint8Array(10)), x => c[x % c.length]).join(''); };
+$('#gen').addEventListener('click', () => { $('#pw').value = genPw(); });
+$('#cf2').addEventListener('submit', async e => {
+  e.preventDefault(); const err = $('#ce'), btn = $('#cb'); err.textContent = '';
+  const n = $('#dn').value.trim(), u = $('#un').value.trim().toLowerCase(), p = $('#pw').value;
+  if (!n) return err.textContent = 'نام نمایشی را وارد کن.';
+  if (!/^[a-z0-9_]{3,20}$/.test(u)) return err.textContent = 'نام کاربری فقط حروف انگلیسی، عدد و _ و بین ۳ تا ۲۰ کاراکتر باشد.';
+  if (p.length < 6) return err.textContent = 'رمز عبور حداقل ۶ کاراکتر باشد.';
+  btn.disabled = true;
+  let au = '';
+  try {
+    if (!sec) sec = getAuth(initializeApp(CFG, 'sec'));
+    try { au = (await createUserWithEmailAndPassword(sec, u + DOM, p)).user.uid; }
+    catch (x) {
+      err.textContent = x.code === 'auth/email-already-in-use' ? 'این نام کاربری قبلاً ساخته شده.' : x.code === 'auth/weak-password' ? 'رمز عبور ضعیف است.' : 'ساخت حساب ناموفق بود.';
+      return;
+    } finally { await signOut(sec).catch(() => {}); }
+    await setDoc(doc(db, 'members', au), { username: u, name: n, ts: Date.now() });
+    await setDoc(doc(db, 'profiles', u), { name: n });
+    aSay([['حساب ساخته شد'], ['نام کاربری', u], ['رمز عبور', p]]);
+    $('#dn').value = ''; $('#un').value = ''; $('#pw').value = '';
+  } catch (x) { err.textContent = 'حساب ساخته شد ولی ثبت دسترسی نشد. قوانین را بررسی کن.'; }
+  finally { btn.disabled = false; }
 });
 
-if(location.hash==='#admin')aBoot();
-else{
-  const s=ls('zmt_user');
-  if(s&&ACC[s])enter(s);
-  else if(s&&/^[a-z0-9_]{3,20}$/.test(s))getDoc(doc(db,'accounts',s)).then(x=>{if(x.exists())enter(s);else ls('zmt_user',null)}).catch(()=>{});
-}
+/* ---------------- start ---------------- */
+if (ADMIN) { $('#login').hidden = true; $('#adm').hidden = false; }
+onAuthStateChanged(auth, u => {
+  if (ADMIN) { u ? aOpen() : aGate(); }
+  else onUser(u);
+});
 </script>
 </body>
 </html>
