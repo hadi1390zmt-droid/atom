@@ -76,6 +76,7 @@ input{-webkit-user-select:text;user-select:text}
 img{-webkit-user-drag:none;user-drag:none}
 #cov{position:fixed;inset:0;z-index:100;background:#020001;display:grid;place-items:center;text-align:center;padding:24px;font-size:16px;color:var(--mute)}
 @media print{body{display:none!important}}
+#wm{position:fixed;inset:0;z-index:90;pointer-events:none;background-repeat:repeat}
 /* admin (#admin) */
 #adm{position:fixed;inset:0;z-index:3;overflow-y:auto}
 #adm h1,#adm h2{font-family:"Lalezar",Tahoma,sans-serif;font-weight:400;margin:0}
@@ -215,7 +216,7 @@ async function onUser(u) {
   if (!u) { $('#login').hidden = false; $('#app').hidden = true; return; }
   try {
     const s = await getDoc(doc(db, 'members', u.uid));
-    if (!s.exists()) { await signOut(auth); fail('این حساب دسترسی ندارد.'); return; }
+    if (!s.exists()) { $('#login').hidden = false; $('#app').hidden = true; fail('این حساب عضو چت نیست. با نام کاربری یک عضو وارد شو.'); return; }
     enter(s.data().username, u.uid);
   } catch (x) {
     if (x && x.code === 'permission-denied') { await signOut(auth).catch(() => {}); fail('قوانین (Rules) فایربیس اجازه نمی‌دهد.'); }
@@ -229,6 +230,7 @@ function enter(u, au) {
     started = true; connect();
     onSnapshot(doc(db, 'members', au), s => { if (!s.exists() && !s.metadata.fromCache) signOut(auth).then(() => location.reload()); }, () => {});
   }
+  startWM();
   setTimeout(() => $('#txt').focus(), 50);
 }
 $('#out').addEventListener('click', () => { signOut(auth).then(() => location.reload()); });
@@ -349,6 +351,21 @@ $('#comp').addEventListener('submit', async e => {
 $('#box').addEventListener('click', () => { $('#box').hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#box').hidden = true; });
 
+/* watermark: viewer's username + time tiled over the chat, so a leaked screenshot can be traced */
+let wmTimer = null;
+function startWM() {
+  let w = $('#wm');
+  if (!w) { w = document.createElement('div'); w.id = 'wm'; document.body.appendChild(w); }
+  const paint = () => {
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    const t = me + '  ' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '  ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="170"><text x="150" y="85" text-anchor="middle" transform="rotate(-24 150 85)" font-family="monospace" font-size="15" fill="rgba(255,255,255,0.11)">' + t + '</text></svg>';
+    w.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+  };
+  paint();
+  if (!wmTimer) wmTimer = setInterval(paint, 30000);
+}
+
 /* deterrents: no copy / select / context menu / drag / print shortcuts; cover the page when the window loses focus */
 (function () {
   if (ADMIN) return;
@@ -368,7 +385,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#box').hi
 })();
 
 /* ---------------- admin panel: open with  index.html#admin ---------------- */
-let aUnsub = null, sec = null;
+let aUnsub = null;
 function aGate(msg) {
   if (aUnsub) { aUnsub(); aUnsub = null; }
   $('#agate').hidden = false; $('#aapp').hidden = true; $('#ge').textContent = msg || '';
@@ -428,12 +445,17 @@ $('#cf2').addEventListener('submit', async e => {
   btn.disabled = true;
   let au = '';
   try {
-    if (!sec) sec = getAuth(initializeApp(CFG, 'sec'));
-    try { au = (await createUserWithEmailAndPassword(sec, u + DOM, p)).user.uid; }
-    catch (x) {
-      err.textContent = x.code === 'auth/email-already-in-use' ? 'این نام کاربری قبلاً ساخته شده.' : x.code === 'auth/weak-password' ? 'رمز عبور ضعیف است.' : 'ساخت حساب ناموفق بود.';
+    let j = {}, ok = false;
+    try {
+      const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + CFG.apiKey, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: u + DOM, password: p, returnSecureToken: true }) });
+      j = await r.json(); ok = r.ok;
+    } catch (x) { err.textContent = 'خطا در ارتباط با اینترنت.'; return; }
+    if (!ok) {
+      const m = (j.error && j.error.message) || '';
+      err.textContent = m.startsWith('EMAIL_EXISTS') ? 'این نام کاربری قبلاً ساخته شده.' : m.startsWith('WEAK_PASSWORD') ? 'رمز عبور ضعیف است.' : m.startsWith('OPERATION_NOT_ALLOWED') ? 'ورود با ایمیل و رمز در فایربیس روشن نیست.' : 'ساخت حساب ناموفق بود.';
       return;
-    } finally { await signOut(sec).catch(() => {}); }
+    }
+    au = j.localId;
     await setDoc(doc(db, 'members', au), { username: u, name: n, ts: Date.now() });
     await setDoc(doc(db, 'profiles', u), { name: n });
     aSay([['حساب ساخته شد'], ['نام کاربری', u], ['رمز عبور', p]]);
