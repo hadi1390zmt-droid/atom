@@ -218,8 +218,8 @@ async function onUser(u) {
     if (!s.exists()) { await signOut(auth); fail('این حساب دسترسی ندارد.'); return; }
     enter(s.data().username, u.uid);
   } catch (x) {
-    await signOut(auth).catch(() => {});
-    fail(x && x.code === 'permission-denied' ? 'قوانین (Rules) فایربیس اجازه نمی‌دهد.' : 'خطا در ارتباط با فایربیس.');
+    if (x && x.code === 'permission-denied') { await signOut(auth).catch(() => {}); fail('قوانین (Rules) فایربیس اجازه نمی‌دهد.'); }
+    else { status('خطا در ارتباط با فایربیس. دوباره تلاش می‌کنم...'); setTimeout(() => onUser(u), 3000); }
   }
 }
 let started = false;
@@ -227,7 +227,7 @@ function enter(u, au) {
   me = u; $('#login').hidden = true; $('#app').hidden = false; $('#me').textContent = nameOf(u);
   if (!started) {
     started = true; connect();
-    onSnapshot(doc(db, 'members', au), s => { if (!s.exists()) signOut(auth).then(() => location.reload()); }, () => {});
+    onSnapshot(doc(db, 'members', au), s => { if (!s.exists() && !s.metadata.fromCache) signOut(auth).then(() => location.reload()); }, () => {});
   }
   setTimeout(() => $('#txt').focus(), 50);
 }
@@ -379,7 +379,7 @@ function aOpen() {
   aUnsub = onSnapshot(collection(db, 'members'), s => {
     aDraw(s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.ts || 0) - (a.ts || 0)));
   }, e => {
-    if (e && e.code === 'permission-denied') { signOut(auth).catch(() => {}); aGate('این حساب ادمین نیست (یا قوانین هنوز تنظیم نشده).'); }
+    if (e && e.code === 'permission-denied') { aGate('این حساب ادمین نیست (یا قوانین هنوز تنظیم نشده).'); }
     else $('#ce').textContent = 'خطا در ارتباط با فایربیس.';
   });
 }
